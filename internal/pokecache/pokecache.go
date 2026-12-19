@@ -3,6 +3,8 @@ package pokecache
 import (
 	"sync"
 	"time"
+
+	"github.com/rushice/pokedexcli/internal/debugprint"
 )
 
 type Cache struct {
@@ -22,7 +24,6 @@ func NewCache(interval time.Duration) *Cache {
 		done:         make(chan struct{}),
 	}
 	go newCache.reapLoop(interval)
-
 	return newCache
 }
 
@@ -34,6 +35,8 @@ func (c *Cache) Add(key string, val []byte) {
 		createdAt: time.Now(),
 		data:      val,
 	}
+
+	debugprint.Debugf("Cache added for key %s\n", key)
 }
 
 func (c *Cache) Get(key string) ([]byte, bool) {
@@ -41,6 +44,9 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 	defer c.mu.RUnlock()
 
 	cache, ok := c.requestCache[key]
+	if ok {
+		debugprint.Debugf("Cache data successfully retrieved for key %s\n", key)
+	}
 	return cache.data, ok
 }
 
